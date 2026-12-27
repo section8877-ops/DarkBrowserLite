@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.WebChromeClient;
@@ -124,19 +125,26 @@ public class MainActivity extends Activity {
             ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         }
 
-        // Samsung Internet-style auto hide toolbar + system clock/nav bars on scroll
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            webView.setOnScrollChangeListener(new View.OnScrollChangeListener() {
-                @Override
-                public void onScrollChange(View v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
-                    if (scrollY - oldScrollY > 24 && !barsHidden) {
+        webView.setOnTouchListener(new View.OnTouchListener() {
+            private float startY = 0f;
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                int action = event.getAction();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    startY = event.getY();
+                } else if (action == MotionEvent.ACTION_MOVE) {
+                    float dy = event.getY() - startY;
+                    if (dy < -40f && !barsHidden) {
                         setAllBarsHidden(true);
-                    } else if (oldScrollY - scrollY > 24 && barsHidden) {
+                        startY = event.getY();
+                    } else if (dy > 40f && barsHidden) {
                         setAllBarsHidden(false);
+                        startY = event.getY();
                     }
                 }
-            });
-        }
+                return false;
+            }
+        });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView view, int newProgress) {
