@@ -17,5 +17,5 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: DarkBrowserLite-v1.1-debug-apk
+          name: DarkBrowserLite-v3.0-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

@@ -10,13 +10,17 @@ import java.util.Set;
 
 public final class AdBlocker {
     private static final Set<String> BLOCKED_HOSTS = new HashSet<String>(Arrays.asList(
+        // Global ad networks & trackers
         "doubleclick.net",
         "googlesyndication.com",
         "googleadservices.com",
         "adservice.google.com",
         "pagead2.googlesyndication.com",
+        "googletagmanager.com",
+        "google-analytics.com",
         "adnxs.com",
         "criteo.com",
+        "criteo.net",
         "taboola.com",
         "outbrain.com",
         "zedo.com",
@@ -38,16 +42,54 @@ public final class AdBlocker {
         "revcontent.com",
         "mgid.com",
         "adcolony.com",
-        "unityads.unity3d.com"
+        "unityads.unity3d.com",
+        "exoclick.com",
+        "popads.net",
+        "popcash.net",
+        "propellerads.com",
+        "adsterra.com",
+        "juicyads.com",
+        "trafficjunky.net",
+        "clickadu.com",
+        "hilltopads.net",
+        // Korean ad networks
+        "adfit.kakao.com",
+        "t1.daumcdn.net",
+        "ad.daum.net",
+        "ad.naver.com",
+        "siape.veta.naver.com",
+        "mobon.net",
+        "mediacategory.com",
+        "realclick.co.kr",
+        "widerplanet.com",
+        "cauly.co.kr",
+        "igaworks.com",
+        "adpick.co.kr",
+        "tenping.kr",
+        "ilikeclick.com",
+        "keywordsconnect.com",
+        "clickmon.co.kr",
+        "adinc.co.kr",
+        "dable.io",
+        "admaru.com",
+        "nasmedia.co.kr"
     ));
 
-    // Heavy invert/dark filter removed for smooth scrolling on older Galaxy Tab A
+    private static final String[] BLOCKED_KEYWORDS = new String[] {
+        "/ads/", "/ad/", "adservice", "banner", "popunder", "popup", "doubleclick", "adsbygoogle"
+    };
+
     private static final String HIDE_ADS_CSS =
         "(function(){" +
         "var id='__lite_ad_hide__';" +
         "if(document.getElementById(id))return;" +
         "var s=document.createElement('style');s.id=id;" +
-        "s.textContent='.ad,.ads,.adsbygoogle,.ad-banner,.ad_box,.sponsored,iframe[src*=ads],iframe[src*=doubleclick],[id^=google_ads]{display:none!important;}';" +
+        "s.textContent='" +
+        ".ad,.ads,.adsbygoogle,.ad-banner,.ad_box,.ad-wrap,.ad-area,.ad_banner,.banner_ad,.sponsor,.sponsored," +
+        ".popup-ad,.floating-ad,.fixed-ad,#ad,#ads,#ad-banner,[id^=google_ads],[id*=kakao_ad],[id*=mobon],[id*=realclick]," +
+        "[class*=ad-box],[class*=ad_box],[class*=adsbygoogle],[class*=dable],ins.adsbygoogle," +
+        "iframe[src*=ads],iframe[src*=doubleclick],iframe[src*=adfit],iframe[src*=mobon],iframe[src*=pop]{display:none!important;}" +
+        "';" +
         "(document.head||document.documentElement).appendChild(s);" +
         "})();";
 
@@ -55,14 +97,18 @@ public final class AdBlocker {
 
     public static boolean isAdUrl(String url) {
         if (url == null || url.length() == 0) return false;
+        String lower = url.toLowerCase();
         try {
-            Uri uri = Uri.parse(url);
+            Uri uri = Uri.parse(lower);
             String host = uri.getHost();
-            if (host == null) return false;
-            host = host.toLowerCase();
-            if (BLOCKED_HOSTS.contains(host)) return true;
-            for (String blocked : BLOCKED_HOSTS) {
-                if (host.endsWith("." + blocked)) return true;
+            if (host != null) {
+                if (BLOCKED_HOSTS.contains(host)) return true;
+                for (String blocked : BLOCKED_HOSTS) {
+                    if (host.endsWith("." + blocked)) return true;
+                }
+            }
+            for (String kw : BLOCKED_KEYWORDS) {
+                if (lower.contains(kw)) return true;
             }
         } catch (Exception ignored) {}
         return false;
